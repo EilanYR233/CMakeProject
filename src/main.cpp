@@ -1,12 +1,10 @@
 ﻿#include "raylib.h"
-#include "fmod_studio.hpp"
-#include "fmod_errors.h"
-#include <cstdio>
 #include <string>
+#include <fstream>
+#include <cstdio>
 #include "nlohmann/json.hpp"
 
 using json = nlohmann::json;
-static FMOD::Studio::System* gSystem = nullptr;
 
 static json gCfg;
 
@@ -23,54 +21,36 @@ void SaveConfig(const char* path) {
 	f << gCfg.dump(4);
 }
 
-static bool CheckFMOD(FMOD_RESULT r, const char* what) {
-	if (r != FMOD_OK) {
-		printf("[FMOD] %s failed: %d (%s)\n", what, (int)r, FMOD_ErrorString(r));
-		return false;
-	}
-	return true;
-}
-
-static void PlayEvent(const char* path) {
-	FMOD::Studio::EventDescription* desc = nullptr;
-	if (!CheckFMOD(gSystem->getEvent(path, &desc), "getEvent")) return;
-
-	FMOD::Studio::EventInstance* inst = nullptr;
-	if (!CheckFMOD(desc->createInstance(&inst), "createInstance")) return;
-
-	inst->start();
-	inst->release();
-}
 
 int main(void) {
 	InitWindow(800, 450, "StupidDick");
+	InitAudioDevice();
 
-	if (!CheckFMOD(FMOD::Studio::System::create(&gSystem), "System::create")) return 1;
-	if (!CheckFMOD(gSystem->initialize(256, FMOD_STUDIO_INIT_NORMAL, FMOD_INIT_NORMAL, nullptr), "initialize")) return 1;
+	std::string dir = GetApplicationDirectory();
+	std::string sfxPath = dir + "res/Audio/impact_raw.wav";
 
-	unsigned int ver = 0;
-	FMOD::System* core = nullptr;
-	gSystem->getCoreSystem(&core);
-	core->getVersion(&ver);
-	printf("FMOD DLL version: %u, Header FMOD_VERSION: %u\n", ver, FMOD_VERSION);
-
-	std::string exeDir = GetApplicationDirectory();
-	for (char& c : exeDir) if (c == '\\') c = '/';
-	printf("Bank Directory: %s\n", exeDir.c_str());
-
-	CheckFMOD(gSystem->loadBankFile((exeDir + "Master.strings.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, nullptr), "load Master.strings.bank");
-	CheckFMOD(gSystem->loadBankFile((exeDir + "Master.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, nullptr), "load Master.bank");
-	CheckFMOD(gSystem->loadBankFile((exeDir + "SFX.bank").c_str(), FMOD_STUDIO_LOAD_BANK_NORMAL, nullptr), "load SFX.bank");
+	Sound impact = LoadSound(sfxPath.c_str());
+	TraceLog(LOG_INFO, "sound loaded: %d, frames: %u", (int)(impact.frameCount > 0), impact.frameCount);
 
 	while (!WindowShouldClose()) {
-		gSystem->update();
-		if (IsKeyPressed(KEY_SPACE)) PlayEvent("event:/SFX/impact_raw");
+		if (IsKeyPressed(KEY_SPACE)) PlaySound(impact);
+
 		BeginDrawing();
 		ClearBackground(RAYWHITE);
-		DrawText("Press SPACE to play impact_raw", 130, 210, 24, DARKGRAY);
+		const char* line1 = "CALL ME MASTER";
+		const char* line2 = "SPACE = impact";
+		int fontSize = 24;
+		int w1 = MeasureText(line1, fontSize);
+		int w2 = MeasureText(line2, fontSize);
+		int cx = GetScreenWidth() / 2;
+
+		DrawText(line1, cx - w1 / 2, 190, fontSize, DARKGRAY);
+		DrawText(line2, cx - w2 / 2, 220, fontSize, DARKGRAY);
 		EndDrawing();
 	}
-	gSystem->release();
+
+	UnloadSound(impact);
+	CloseAudioDevice();
 	CloseWindow();
 	return 0;
 }

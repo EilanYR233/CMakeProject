@@ -1,5 +1,7 @@
 build/
+x64/
 .vs/
-*.vcxproj.user
 *.vcxproj
 *.vcxproj.filters
+*.vcxproj.user
+CMake.sln
