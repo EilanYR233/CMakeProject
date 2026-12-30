@@ -1,0 +1,11 @@
+{e737b3eb-5f06-4153-a4b9-47ff99684925} bank:/Master
+{5cc8e091-ee6f-0163-3efa-8f7255c44ce5} bank:/Master.assets
+{7f2a933f-2e7d-0d11-22f0-cd01689b4fbd} bank:/Master.strings
+{6c10d622-e33f-439a-9c6f-6e424c010854} bank:/SFX
+{d7ef8558-5256-03aa-062c-a6cf80ad0d94} bank:/SFX.assets
+{95b3e824-00e4-44a5-9b92-691ccd28d3a8} bus:/
+{0b254e21-0b16-4b66-a9c4-9b0a14ac634c} bus:/Reverb
+{6ecbf336-3656-4fe1-b30e-6b7a7c87bff5} event:/SFX/ambience_bed_raw
+{6c76deb4-e458-4076-ad33-02d6202cf801} event:/SFX/impact_raw
+{1841a399-983d-4ca4-8608-15b35fdec4a4} event:/SFX/ui_click_raw
+{e91ce1bc-82fa-4f07-9e25-0df96654b99f} event:/SFX/whoosh_raw

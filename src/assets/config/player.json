@@ -1,0 +1,8 @@
+{
+  "player": {
+    "move_speed": 320.0,
+    "jump_height": 380.0,
+    "gravity": 1400.0,
+    "dash_cooldown": 0.4
+  }
+}
